@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Surgery Master</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white !important;
+        }
+        
+        .user-info {
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .main-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .page-header h2 {
+            color: #333;
+            font-weight: 700;
+        }
+        
+        .page-header p {
+            color: #666;
+        }
+        
+        .users-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .section-header h4 {
+            color: #333;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        .section-header h4 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary i {
+            margin-right: 5px;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+        }
+        
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .table tbody tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .role-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .role-admin {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .role-user {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-inactive {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            margin: 0 2px;
+            transition: all 0.3s;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+            border: none;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            border: none;
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 1.5rem;
+        }
+        
+        .modal-header .btn-close {
+            filter: brightness(0) invert(1);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .modal-footer {
+            border-top: 2px solid #f0f0f0;
+            padding: 1.5rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 0.6rem 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+        
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+        
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box .input-group {
+            max-width: 300px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+        
+        .loading i {
+            font-size: 3rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-badge:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .filter-badge.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-hospital"></i>
+                Surgery Master - User Management
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="user-info">
+                    <i class="bi bi-person-circle"></i>
+                    <span>{{ user }}</span>
+                    <span class="badge bg-light text-dark ms-2">Admin</span>
+                </div>
+                
+                <a class="nav-link" href="{{ url_for('dashboard') }}">
+                    <i class="bi bi-table"></i> Dashboard
+                </a>
+                
+                <a class="nav-link" href="{{ url_for('admin_panel') }}">
+                    <i class="bi bi-gear"></i> Admin
+                </a>
+                
+                <a class="nav-link" href="{{ url_for('logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h2><i class="bi bi-people-fill"></i> User Management</h2>
+            <p>Create, edit, and manage system users. Control access levels and permissions.</p>
+        </div>
+
+        <!-- Users Section -->
+        <div class="users-section">
+            <div class="section-header">
+                <h4><i class="bi bi-person-lines-fill"></i> System Users</h4>
+                <button class="btn btn-primary" onclick="showAddUserModal()">
+                    <i class="bi bi-person-plus"></i> Add New User
+                </button>
+            </div>
+            
+            <!-- Filters -->
+            <div class="filter-section">
+                <span class="filter-badge active" onclick="filterUsers('all')">All Users</span>
+                <span class="filter-badge" onclick="filterUsers('admin')">Admins</span>
+                <span class="filter-badge" onclick="filterUsers('user')">Regular Users</span>
+                <span class="filter-badge" onclick="filterUsers('active')">Active</span>
+                <span class="filter-badge" onclick="filterUsers('inactive')">Inactive</span>
+            </div>
+            
+            <!-- Search Box -->
+            <div class="search-box">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0" id="searchUser" 
+                           placeholder="Search users..." onkeyup="searchUsers()">
+                </div>
+            </div>
+            
+            <!-- Users Table -->
+            <div class="table-responsive">
+                <div class="loading" id="loading">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <p class="mt-2">Loading users...</p>
+                </div>
+                
+                <div id="tableContent" style="display: none;">
+                    <table class="table" id="usersTable">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Full Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Can Edit Credentials</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userModalTitle">
+                        <i class="bi bi-person-plus"></i> Add New User
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userForm">
+                        <input type="hidden" id="userId" value="">
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" 
+                                   placeholder="Enter username" required 
+                                   pattern="[a-zA-Z0-9_]{3,20}">
+                            <small class="text-muted">3-20 characters, letters, numbers, and underscores only</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="fullName" 
+                                   placeholder="Enter full name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" 
+                                   placeholder="Enter email address" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" 
+                                   placeholder="Enter password (min 6 characters)">
+                            <small class="text-muted">Leave blank to keep current password when editing</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <select class="form-select" id="role" required>
+                                <option value="user">Regular User</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="isActive" checked>
+                                <label class="form-check-label" for="isActive">
+                                    Active Account
+                                </label>
+                            </div>
+                            <small class="text-muted">Inactive users cannot login</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="canEditCredentials">
+                                <label class="form-check-label" for="canEditCredentials">
+                                    Can Edit Own Credentials
+                                </label>
+                            </div>
+                            <small class="text-muted">Allow user to change their password and profile</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveUser()">
+                        <i class="bi bi-check"></i> Save User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle"></i> Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete user <strong id="deleteUsername"></strong>?</p>
+                    <p class="text-danger mb-0"><small>This action cannot be undone.</small></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                        <i class="bi bi-trash"></i> Delete User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let currentUsers = [];
+        let filteredUsers = [];
+        let userModal = null;
+        let deleteModal = null;
+        let toast = null;
+        let userIdToDelete = null;
+        let currentFilter = 'all';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            userModal = new bootstrap.Modal(document.getElementById('userModal'));
+            deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            toast = new bootstrap.Toast(document.getElementById('liveToast'));
+            loadUsers();
+        });
+
+        function showToast(message, type = 'success') {
+            const toastElement = document.getElementById('liveToast');
+            const toastHeader = toastElement.querySelector('.toast-header i');
+            
+            if (type === 'success') {
+                toastHeader.className = 'bi bi-check-circle-fill me-2 text-success';
+            } else {
+                toastHeader.className = 'bi bi-exclamation-triangle-fill me-2 text-danger';
+            }
+            
+            document.getElementById('toastMessage').textContent = message;
+            toast.show();
+        }
+
+        function loadUsers() {
+            showLoading(true);
+            
+            fetch('/api/users')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentUsers = data.data;
+                        filteredUsers = [...currentUsers];
+                        displayUsers();
+                    } else {
+                        showToast('Failed to load users', 'error');
+                    }
+                    showLoading(false);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showToast('Failed to load users', 'error');
+                    showLoading(false);
+                });
+        }
+
+        function displayUsers() {
+            const tbody = document.getElementById('usersTableBody');
+            if (!tbody) return;
+
+            if (filteredUsers.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="no-data">
+                            <i class="bi bi-people"></i>
+                            <p>No users found</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            filteredUsers.forEach(user => {
+                const createdDate = user.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A';
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${user.username}</strong></td>
+                    <td>${user.full_name || '-'}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        <span class="role-badge ${user.role === 'admin' ? 'role-admin' : 'role-user'}">
+                            ${user.role}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge ${user.is_active ? 'status-active' : 'status-inactive'}">
+                            ${user.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>
+                        ${user.can_edit_credentials ? 
+                            '<span class="badge bg-success"><i class="bi bi-check"></i> Yes</span>' : 
+                            '<span class="badge bg-secondary"><i class="bi bi-x"></i> No</span>'}
+                    </td>
+                    <td>${createdDate}</td>
+                    <td>
+                        <button class="btn-action btn-edit" onclick="editUser('${user.RowKey}')">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn-action btn-delete" onclick="showDeleteModal('${user.RowKey}', '${user.username}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterUsers(type) {
+            currentFilter = type;
+            
+            // Update filter badges
+            document.querySelectorAll('.filter-badge').forEach(badge => {
+                badge.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Apply filter
+            switch(type) {
+                case 'all':
+                    filteredUsers = [...currentUsers];
+                    break;
+                case 'admin':
+                    filteredUsers = currentUsers.filter(user => user.role === 'admin');
+                    break;
+                case 'user':
+                    filteredUsers = currentUsers.filter(user => user.role === 'user');
+                    break;
+                case 'active':
+                    filteredUsers = currentUsers.filter(user => user.is_active);
+                    break;
+                case 'inactive':
+                    filteredUsers = currentUsers.filter(user => !user.is_active);
+                    break;
+            }
+            
+            displayUsers();
+        }
+
+        function searchUsers() {
+            const searchTerm = document.getElementById('searchUser').value.toLowerCase();
+            
+            if (!searchTerm) {
+                filteredUsers = [...currentUsers];
+            } else {
+                filteredUsers = currentUsers.filter(user => 
+                    user.username.toLowerCase().includes(searchTerm) ||
+                    (user.full_name && user.full_name.toLowerCase().includes(searchTerm)) ||
+                    user.email.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            // Re-apply current filter
+            if (currentFilter !== 'all') {
+                filterUsers(currentFilter);
+            } else {
+                displayUsers();
+            }
+        }
+
+        function showAddUserModal() {
+            document.getElementById('userModalTitle').innerHTML = '<i class="bi bi-person-plus"></i> Add New User';
+            document.getElementById('userId').value = '';
+            document.getElementById('username').value = '';
+            document.getElementById('fullName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('password').required = true;
+            document.getElementById('role').value = 'user';
+            document.getElementById('isActive').checked = true;
+            document.getElementById('canEditCredentials').checked = false;
+            
+            userModal.show();
+        }
+
+        function editUser(userId) {
+            const user = currentUsers.find(u => u.RowKey === userId);
+            if (!user) return;
+
+            document.getElementById('userModalTitle').innerHTML = '<i class="bi bi-pencil"></i> Edit User';
+            document.getElementById('userId').value = user.RowKey;
+            document.getElementById('username').value = user.username;
+            document.getElementById('username').readOnly = true;
+            document.getElementById('fullName').value = user.full_name || '';
+            document.getElementById('email').value = user.email;
+            document.getElementById('password').value = '';
+            document.getElementById('password').required = false;
+            document.getElementById('role').value = user.role;
+            document.getElementById('isActive').checked = user.is_active;
+            document.getElementById('canEditCredentials').checked = user.can_edit_credentials || false;
+            
+            userModal.show();
+        }
+
+        function saveUser() {
+            const userId = document.getElementById('userId').value;
+            const userData = {
+                username: document.getElementById('username').value,
+                full_name: document.getElementById('fullName').value,
+                email: document.getElementById('email').value,
+                role: document.getElementById('role').value,
+                is_active: document.getElementById('isActive').checked,
+                can_edit_credentials: document.getElementById('canEditCredentials').checked
+            };
+
+            const password = document.getElementById('password').value;
+            if (password) {
+                if (password.length < 6) {
+                    showToast('Password must be at least 6 characters', 'error');
+                    return;
+                }
+                userData.password = password;
+            } else if (!userId) {
+                showToast('Password is required for new users', 'error');
+                return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(userData.email)) {
+                showToast('Please enter a valid email address', 'error');
+                return;
+            }
+
+            const url = userId ? `/api/users/${userId}` : '/api/users';
+            const method = userId ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(userData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    userModal.hide();
+                    loadUsers();
+                    showToast(data.message);
+                    
+                    // Reset form
+                    document.getElementById('username').readOnly = false;
+                } else {
+                    showToast('Failed to save user: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Failed to save user', 'error');
+            });
+        }
+
+        function showDeleteModal(userId, username) {
+            userIdToDelete = userId;
+            document.getElementById('deleteUsername').textContent = username;
+            deleteModal.show();
+        }
+
+        function confirmDelete() {
+            if (!userIdToDelete) return;
+            
+            fetch(`/api/users/${userIdToDelete}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    deleteModal.hide();
+                    loadUsers();
+                    showToast(data.message);
+                } else {
+                    showToast('Failed to delete user: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Failed to delete user', 'error');
+            });
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            const tableContent = document.getElementById('tableContent');
+            
+            if (loading && tableContent) {
+                if (show) {
+                    loading.style.display = 'block';
+                    tableContent.style.display = 'none';
+                } else {
+                    loading.style.display = 'none';
+                    tableContent.style.display = 'block';
+                }
+            }
+        }
+    </script>
+</body>
+</html>

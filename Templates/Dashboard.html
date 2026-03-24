@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Apollo Procedure Master</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+        }
+
+        .navbar-brand,
+        .nav-link {
+            color: white !important;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .main-container {
+            padding: 2rem;
+            max-width: 1600px;  /* Increased from 1400px */
+            margin: 0 auto;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .filters-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            overflow-x: auto;  /* Ensure horizontal scroll if needed */
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0 0.5rem;
+        }
+
+        .table-header h5 {
+            margin: 0;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-size-selector select {
+            width: 80px;
+            padding: 0.375rem 1.5rem 0.375rem 0.75rem;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        /* Enhanced table styling for larger size */
+        .table {
+            width: 100%;
+            margin-bottom: 1rem;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            padding: 1rem 1.2rem;  /* Increased padding */
+            white-space: nowrap;
+            font-size: 0.95rem;  /* Slightly larger font */
+            letter-spacing: 0.3px;
+        }
+
+        .table tbody td {
+            padding: 1rem 1.2rem;  /* Increased padding */
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;  /* Slightly larger font */
+        }
+
+        /* Make table rows slightly taller */
+        .table tbody tr {
+            height: 60px;  /* Fixed height for rows */
+        }
+
+        .table tbody tr:hover {
+            background-color: #f5f5f5;
+            transition: background-color 0.2s ease;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;  /* Larger buttons */
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin: 0 3px;
+        }
+
+        .pagination-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;  /* More space */
+            padding: 0 1rem;
+            font-size: 0.95rem;
+        }
+
+        .pagination {
+            margin-top: 1.5rem;
+            justify-content: center;
+        }
+
+        .page-link {
+            border: none;
+            padding: 0.6rem 1.2rem;  /* Larger pagination buttons */
+            margin: 0 4px;
+            border-radius: 8px;
+            color: #667eea;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+        }
+
+        .loading-spinner i {
+            font-size: 3rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-spinner p {
+            margin-top: 1rem;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 4rem;  /* More padding for no-data message */
+            color: #999;
+            font-size: 1.1rem;
+        }
+
+        .no-data i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-actions {
+            margin-bottom: 2rem;
+        }
+
+        .btn-admin {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.8rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .modal-content {
+            border-radius: 15px;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .filter-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .filter-badge:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #f0f0f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .cache-indicator {
+            font-size: 0.75rem;
+            color: #28a745;
+            margin-left: 0.5rem;
+        }
+
+        /* Dynamic column styling - adjusted for larger table */
+        .table th, .table td {
+            min-width: 120px;  /* Increased from 100px */
+            max-width: 350px;  /* Increased from 300px */
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .table td:hover {
+            overflow: visible;
+            white-space: normal;
+            word-wrap: break-word;
+            background-color: #f8f9fa;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Audit trail styling - only visible to admin */
+        .audit-column {
+            background-color: #f8f9fa;
+        }
+        
+        .audit-badge {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .table th, .table td {
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="bi bi-arrow-repeat"></i>
+            <p id="loadingMessage">Loading data...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-hospital"></i> Apollo Procedure Master
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="user-info">
+                    <i class="bi bi-person-circle"></i>
+                    <span id="userName">{{ user }}</span>
+                    <span class="role-badge" id="userRole">{{ role }}</span>
+                </div>
+                <a class="nav-link" href="{{ url_for('logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Statistics Cards -->
+        <div class="stats-container" id="statsSection">
+            <div class="stat-card">
+                <i class="bi bi-database"></i>
+                <div class="stat-value" id="totalRecords">0</div>
+                <div>Total Records</div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-tags"></i>
+                <div class="stat-value" id="uniqueCptCategories">0</div>
+                <div>CPT Categories</div>
+            </div>
+            <div class="stat-card">
+                <i class="bi bi-upc-scan"></i>
+                <div class="stat-value" id="uniqueProcedures">0</div>
+                <div>Procedures</div>
+            </div>
+        </div>
+
+        <!-- Quick Filters Section -->
+        <div class="filters-section">
+            <h5>
+                <i class="bi bi-funnel"></i> Quick Filters
+                <span class="cache-indicator" id="cacheIndicator" style="display: none;">
+                    <i class="bi bi-database-check"></i> Cached
+                </span>
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">CPT Category</label>
+                    <select id="filterCptCategory" class="form-select" onchange="applyFilters()">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Body System</label>
+                    <select id="filterBodySystem" class="form-select" onchange="applyFilters()">
+                        <option value="">All Systems</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Procedure Type</label>
+                    <select id="filterProcedureType" class="form-select" onchange="applyFilters()">
+                        <option value="">All Types</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Surgery Name</label>
+                    <input type="text" id="filterSurgeryName" class="form-control" 
+                           placeholder="Type to filter..." onkeyup="debounceFilters()">
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <button class="btn btn-sm btn-outline-primary" onclick="clearAllFilters()">
+                        <i class="bi bi-eraser"></i> Clear All Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Actions -->
+        {% if role == 'admin' %}
+        <div class="admin-actions">
+            <button class="btn-admin" onclick="showAddModal()">
+                <i class="bi bi-plus-circle"></i> Add New Record
+            </button>
+        </div>
+        {% endif %}
+
+        <!-- Data Table - Now Larger -->
+        <div class="table-container">
+            <div class="table-header">
+                <h5><i class="bi bi-table"></i> Procedure Records</h5>
+                <div class="page-size-selector">
+                    <span>Show:</span>
+                    <select id="pageSize" class="form-select" onchange="changePageSize()">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100" selected>100</option>
+                    </select>
+                    <span>entries</span>
+                </div>
+            </div>
+
+            <div class="loading" id="loading" style="display: none;">
+                <i class="bi bi-arrow-repeat"></i>
+                <p class="mt-2">Loading data...</p>
+            </div>
+
+            <div id="tableContent">
+                <div class="table-responsive">
+                    <table class="table" id="dataTable">
+                        <thead>
+                            <tr id="tableHeader">
+                                <!-- Headers will be dynamically loaded -->
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr>
+                                <td colspan="20" class="text-center">Loading data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Info -->
+                <div class="pagination-info">
+                    <div>
+                        Showing <span id="startRecord">0</span> to <span id="endRecord">0</span>
+                        of <span id="totalRecords2">0</span> records
+                    </div>
+                    <div id="pageInfo">
+                        Page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <nav>
+                    <ul class="pagination" id="pagination">
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal (Admin only) -->
+    {% if role == 'admin' %}
+    <div class="modal fade" id="recordModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add New Record</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="recordForm" class="row g-3">
+                        <input type="hidden" id="recordIndex" value="-1">
+                        <!-- Dynamic form fields will be loaded here -->
+                        <div id="dynamicFormFields" class="row"></div>
+                        <!-- Hidden audit fields (auto-filled by server) -->
+                        <div class="col-12 mt-3">
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> 
+                                <strong>Audit Information:</strong> Last Edited By and Date will be automatically recorded by the system.
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveRecord()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Toast Notification -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="liveToast" class="toast">
+            <div class="toast-header">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // State management
+        const userRole = '{{ role }}';
+        let currentData = [];
+        let currentPage = 1;
+        let currentPerPage = 100;
+        let totalRecords = 0;
+        let totalPages = 1;
+        let tableColumns = [];
+        let sortColumn = '';
+        let sortDirection = 'asc';
+        let recordModal = null;
+        let toast = null;
+        let filterTimeout;
+        
+        // Cache for loaded pages
+        const dataCache = {
+            pages: {},
+            totalRecords: 0,
+            lastLoadTime: null
+        };
+
+        // Audit columns that should only be visible to admin
+        const AUDIT_COLUMNS = ['Last Edited By', 'Last Edited Date'];
+
+        // Loading states
+        let loadingStartTime = null;
+
+        // Format number with commas
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // Debounce function for filters
+        function debounceFilters() {
+            clearTimeout(filterTimeout);
+            filterTimeout = setTimeout(() => applyFilters(), 500);
+        }
+
+        // Show loading overlay with message
+        function showLoadingOverlay(message = 'Loading data...', showProgress = true) {
+            loadingStartTime = Date.now();
+            document.getElementById('loadingMessage').textContent = message;
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            if (showProgress) {
+                animateProgress();
+            }
+        }
+
+        // Animate progress bar
+        function animateProgress() {
+            const progressBar = document.getElementById('loadingProgress');
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width >= 90) {
+                    clearInterval(interval);
+                } else {
+                    width += 1;
+                    progressBar.style.width = width + '%';
+                }
+            }, 50);
+            
+            window.loadingInterval = interval;
+        }
+
+        // Hide loading overlay
+        function hideLoadingOverlay() {
+            if (window.loadingInterval) {
+                clearInterval(window.loadingInterval);
+            }
+            document.getElementById('loadingProgress').style.width = '0%';
+            document.getElementById('loadingOverlay').style.display = 'none';
+            
+            const loadTime = (Date.now() - loadingStartTime) / 1000;
+            if (loadTime > 1) {
+                showToast(`Loaded in ${loadTime.toFixed(1)} seconds`, 'info');
+            }
+        }
+
+        // Update cache indicator
+        function updateCacheIndicator() {
+            const indicator = document.getElementById('cacheIndicator');
+            if (dataCache.lastLoadTime) {
+                const cacheAge = Math.round((Date.now() - dataCache.lastLoadTime) / 1000);
+                indicator.style.display = 'inline';
+                indicator.innerHTML = `<i class="bi bi-database-check"></i> Cached ${cacheAge}s ago`;
+            } else {
+                indicator.style.display = 'none';
+            }
+        }
+
+        // Format date for display
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleString();
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        // Load columns dynamically - filter audit columns for non-admin users
+        function loadColumns() {
+            fetch('/api/columns')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.columns) {
+                        // Filter out audit columns for non-admin users
+                        if (userRole !== 'admin') {
+                            tableColumns = data.columns.filter(col => !AUDIT_COLUMNS.includes(col));
+                        } else {
+                            tableColumns = data.columns;
+                        }
+                        renderTableHeader();
+                        renderDynamicFormFields();
+                    } else {
+                        console.error('Failed to load columns:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading columns:', error);
+                    showToast('Failed to load columns', 'error');
+                });
+        }
+
+        // Render table header dynamically
+        function renderTableHeader() {
+            const headerRow = document.getElementById('tableHeader');
+            if (!headerRow) return;
+
+            let html = '';
+            tableColumns.forEach(column => {
+                // Add special class for audit columns (admin only)
+                const auditClass = AUDIT_COLUMNS.includes(column) ? 'audit-column' : '';
+                html += `<th onclick="sortData('${column}')" style="cursor: pointer" class="${auditClass}">
+                    ${column} <i class="bi bi-arrow-down-up"></i>
+                </th>`;
+            });
+            
+            if (userRole === 'admin') {
+                html += '<th>Actions</th>';
+            }
+            
+            headerRow.innerHTML = html;
+        }
+
+        // Render dynamic form fields for modal (excluding audit columns)
+        function renderDynamicFormFields() {
+            const formFields = document.getElementById('dynamicFormFields');
+            if (!formFields) return;
+
+            let html = '';
+            tableColumns.forEach(column => {
+                // Skip audit columns - they're auto-filled by server
+                if (AUDIT_COLUMNS.includes(column)) {
+                    return;
+                }
+                html += `
+                    <div class="col-md-4">
+                        <label class="form-label">${column}</label>
+                        <input type="text" class="form-control" id="field_${column}" 
+                               placeholder="Enter ${column}" required>
+                    </div>
+                `;
+            });
+            
+            formFields.innerHTML = html;
+        }
+
+        // Load filter dropdowns
+        function loadFilters() {
+            fetch('/api/filters')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        // Populate CPT Category dropdown
+                        const cptSelect = document.getElementById('filterCptCategory');
+                        data.cpt_categories.forEach(cat => {
+                            const option = document.createElement('option');
+                            option.value = cat;
+                            option.textContent = cat;
+                            cptSelect.appendChild(option);
+                        });
+
+                        // Populate Body System dropdown
+                        const bodySelect = document.getElementById('filterBodySystem');
+                        data.body_systems.forEach(system => {
+                            const option = document.createElement('option');
+                            option.value = system;
+                            option.textContent = system;
+                            bodySelect.appendChild(option);
+                        });
+
+                        // Populate Procedure Type dropdown
+                        const procSelect = document.getElementById('filterProcedureType');
+                        data.procedure_types.forEach(type => {
+                            const option = document.createElement('option');
+                            option.value = type;
+                            option.textContent = type;
+                            procSelect.appendChild(option);
+                        });
+
+                        console.log('Filters loaded:', data);
+                    } else {
+                        console.error('Failed to load filters:', data.error);
+                        showToast('Failed to load filters', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading filters:', error);
+                    showToast('Failed to load filters', 'error');
+                });
+        }
+
+        // Apply all filters
+        function applyFilters(page = 1) {
+            showLoadingOverlay('Filtering data...');
+
+            // Get filter values
+            const cptCategory = document.getElementById('filterCptCategory').value;
+            const bodySystem = document.getElementById('filterBodySystem').value;
+            const procedureType = document.getElementById('filterProcedureType').value;
+            const surgeryName = document.getElementById('filterSurgeryName').value;
+
+            const params = new URLSearchParams({
+                page: page,
+                per_page: document.getElementById('pageSize').value,
+                cpt_category: cptCategory,
+                body_system: bodySystem,
+                procedure_type: procedureType,
+                surgery_name: surgeryName
+            });
+
+            console.log('Applying filters:', {cptCategory, bodySystem, procedureType, surgeryName});
+
+            fetch('/api/search?' + params.toString())
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        currentData = data.data;
+                        totalRecords = data.total;
+                        totalPages = data.total_pages;
+                        currentPage = data.page;
+                        currentPerPage = data.per_page;
+                        
+                        dataCache.pages = {}; // Clear cache when filtering
+                        dataCache.pages[currentPage] = currentData;
+                        dataCache.totalRecords = totalRecords;
+                        dataCache.lastLoadTime = Date.now();
+                        
+                        updateDisplay();
+                        loadStats();
+                        updateCacheIndicator();
+                        showToast(`Found ${formatNumber(totalRecords)} records`, 'success');
+                    } else {
+                        showToast('Filter failed: ' + (data.error || 'Unknown error'), 'error');
+                    }
+                    hideLoadingOverlay();
+                })
+                .catch(error => {
+                    showToast('Filter failed: ' + error.message, 'error');
+                    hideLoadingOverlay();
+                });
+        }
+
+        // Clear all filters
+        function clearAllFilters() {
+            document.getElementById('filterCptCategory').value = '';
+            document.getElementById('filterBodySystem').value = '';
+            document.getElementById('filterProcedureType').value = '';
+            document.getElementById('filterSurgeryName').value = '';
+            dataCache.pages = {};
+            loadData(1);
+            showToast('All filters cleared', 'info');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if role == 'admin' %}
+            recordModal = new bootstrap.Modal(document.getElementById('recordModal'));
+            {% endif %}
+            
+            toast = new bootstrap.Toast(document.getElementById('liveToast'));
+
+            // Set default page size
+            document.getElementById('pageSize').value = '100';
+            
+            // Load data in sequence
+            loadColumns();
+            loadFilters();
+            loadData(1);
+            loadStats();
+        });
+
+        function showToast(message, type = 'success') {
+            const toastHeader = document.querySelector('.toast-header i');
+            toastHeader.className = type === 'success' ?
+                'bi bi-check-circle-fill me-2 text-success' :
+                type === 'info' ?
+                'bi bi-info-circle-fill me-2 text-info' :
+                'bi bi-exclamation-triangle-fill me-2 text-danger';
+            document.getElementById('toastMessage').textContent = message;
+            toast.show();
+        }
+
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('totalRecords').textContent = formatNumber(data.stats.total_records || 0);
+                        document.getElementById('uniqueCptCategories').textContent = formatNumber(data.stats.unique_cpt_categories || 0);
+                        document.getElementById('uniqueProcedures').textContent = formatNumber(data.stats.unique_procedures || 0);
+                    }
+                })
+                .catch(error => {
+                    console.error('Stats fetch error:', error);
+                });
+        }
+
+        function loadData(page) {
+            // Check cache first
+            if (dataCache.pages[page] && dataCache.totalRecords > 0) {
+                currentData = dataCache.pages[page];
+                totalRecords = dataCache.totalRecords;
+                totalPages = Math.ceil(totalRecords / currentPerPage);
+                currentPage = page;
+                updateDisplay();
+                return;
+            }
+
+            showLoadingOverlay(`Loading page ${page}...`);
+            const perPage = document.getElementById('pageSize').value;
+
+            fetch(`/api/data?page=${page}&per_page=${perPage}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentData = data.data;
+                        totalRecords = data.total;
+                        totalPages = data.total_pages;
+                        currentPage = data.page;
+                        currentPerPage = data.per_page;
+
+                        dataCache.pages[currentPage] = currentData;
+                        dataCache.totalRecords = totalRecords;
+                        dataCache.lastLoadTime = Date.now();
+
+                        updateDisplay();
+                        loadStats();
+                        updateCacheIndicator();
+                    } else {
+                        showToast('Failed to load data: ' + (data.error || 'Unknown error'), 'error');
+                    }
+                    hideLoadingOverlay();
+                })
+                .catch(error => {
+                    showToast('Failed to load data: ' + error.message, 'error');
+                    hideLoadingOverlay();
+                });
+        }
+
+        function changePageSize() {
+            currentPerPage = parseInt(document.getElementById('pageSize').value);
+            dataCache.pages = {};
+            loadData(1);
+        }
+
+        function sortData(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+
+            currentData.sort((a, b) => {
+                let valA = (a[column] || '').toString().toLowerCase();
+                let valB = (b[column] || '').toString().toLowerCase();
+
+                if (sortDirection === 'asc') {
+                    return valA.localeCompare(valB);
+                } else {
+                    return valB.localeCompare(valA);
+                }
+            });
+
+            displayData();
+        }
+
+        function updateDisplay() {
+            document.getElementById('totalRecords2').textContent = formatNumber(totalRecords);
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+
+            const start = totalRecords > 0 ? (currentPage - 1) * currentPerPage + 1 : 0;
+            const end = totalRecords > 0 ? Math.min(start + currentData.length - 1, totalRecords) : 0;
+            document.getElementById('startRecord').textContent = formatNumber(start);
+            document.getElementById('endRecord').textContent = formatNumber(end);
+
+            displayData();
+            updatePagination();
+        }
+
+        function displayData() {
+            const tbody = document.getElementById('tableBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+
+            if (currentData.length === 0) {
+                const colspan = tableColumns.length + (userRole === 'admin' ? 1 : 0);
+                tbody.innerHTML = '<tr><td colspan="' + colspan + '" class="no-data">' +
+                    '<i class="bi bi-inbox"></i><p>No data available</p></td></tr>';
+            } else {
+                const hasActions = userRole === 'admin';
+                currentData.forEach((row, index) => {
+                    const tr = document.createElement('tr');
+                    const globalIndex = (currentPage - 1) * currentPerPage + index;
+
+                    let rowHtml = '';
+                    tableColumns.forEach(column => {
+                        let value = row[column] || '';
+                        // Format date columns for better display
+                        if (column === 'Last Edited Date' && value) {
+                            value = formatDate(value);
+                        }
+                        // Add special class for audit columns
+                        const auditClass = AUDIT_COLUMNS.includes(column) ? 'audit-column' : '';
+                        rowHtml += `<td class="${auditClass}">${value}</td>`;
+                    });
+                    
+                    if (hasActions) {
+                        rowHtml += '<td>' +
+                            '<button class="btn btn-sm btn-warning action-btn" onclick="editRecord(' + globalIndex + ')">' +
+                            '<i class="bi bi-pencil"></i></button> ' +
+                            '<button class="btn btn-sm btn-danger action-btn" onclick="deleteRecord(' + globalIndex + ')">' +
+                            '<i class="bi bi-trash"></i></button>' +
+                            '</td>';
+                    }
+
+                    tr.innerHTML = rowHtml;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function updatePagination() {
+            const pagination = document.getElementById('pagination');
+            if (!pagination) return;
+
+            let html = '';
+
+            // Previous button
+            html += '<li class="page-item ' + (currentPage === 1 ? 'disabled' : '') + '">' +
+                '<a class="page-link" href="#" onclick="changePage(' + (currentPage - 1) + '); return false;">' +
+                '<i class="bi bi-chevron-left"></i></a></li>';
+
+            // Page numbers
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            if (startPage > 1) {
+                html += '<li class="page-item"><a class="page-link" href="#" onclick="changePage(1); return false;">1</a></li>';
+                if (startPage > 2) {
+                    html += '<li class="page-item disabled"><a class="page-link" href="#">...</a></li>';
+                }
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                html += '<li class="page-item ' + (i === currentPage ? 'active' : '') + '">' +
+                    '<a class="page-link" href="#" onclick="changePage(' + i + '); return false;">' + i + '</a></li>';
+            }
+
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    html += '<li class="page-item disabled"><a class="page-link" href="#">...</a></li>';
+                }
+                html += '<li class="page-item"><a class="page-link" href="#" onclick="changePage(' + totalPages + '); return false;">' + totalPages + '</a></li>';
+            }
+
+            // Next button
+            html += '<li class="page-item ' + (currentPage === totalPages ? 'disabled' : '') + '">' +
+                '<a class="page-link" href="#" onclick="changePage(' + (currentPage + 1) + '); return false;">' +
+                '<i class="bi bi-chevron-right"></i></a></li>';
+
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            
+            const cptCategory = document.getElementById('filterCptCategory').value;
+            const bodySystem = document.getElementById('filterBodySystem').value;
+            const procedureType = document.getElementById('filterProcedureType').value;
+            const surgeryName = document.getElementById('filterSurgeryName').value;
+            
+            if (cptCategory || bodySystem || procedureType || surgeryName) {
+                applyFilters(page);
+            } else {
+                loadData(page);
+            }
+        }
+
+        // Admin functions
+        {% if role == 'admin' %}
+        function showAddModal() {
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-plus-circle"></i> Add New Record';
+            document.getElementById('recordIndex').value = '-1';
+            
+            // Clear form fields
+            tableColumns.forEach(column => {
+                if (AUDIT_COLUMNS.includes(column)) {
+                    return;
+                }
+                const field = document.getElementById(`field_${column}`);
+                if (field) field.value = '';
+            });
+            
+            recordModal.show();
+        }
+
+        function editRecord(index) {
+            const recordIndex = index - (currentPage - 1) * currentPerPage;
+            const record = currentData[recordIndex];
+            
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-pencil"></i> Edit Record';
+            document.getElementById('recordIndex').value = index;
+            
+            tableColumns.forEach(column => {
+                if (AUDIT_COLUMNS.includes(column)) {
+                    return;
+                }
+                const field = document.getElementById(`field_${column}`);
+                if (field) {
+                    field.value = record[column] || '';
+                }
+            });
+            
+            recordModal.show();
+        }
+
+        function saveRecord() {
+            const index = document.getElementById('recordIndex').value;
+            
+            const data = {};
+            tableColumns.forEach(column => {
+                if (AUDIT_COLUMNS.includes(column)) {
+                    return;
+                }
+                const field = document.getElementById(`field_${column}`);
+                if (field) {
+                    data[column] = field.value;
+                }
+            });
+
+            // Validation
+            for (let key in data) {
+                if (!data[key]) {
+                    showToast('All fields are required', 'error');
+                    return;
+                }
+            }
+
+            showLoadingOverlay('Saving record...');
+
+            const url = index === '-1' ? '/api/add' : '/api/update/' + index;
+            const method = index === '-1' ? 'POST' : 'PUT';
+
+            fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        recordModal.hide();
+                        dataCache.pages = {};
+                        
+                        const cptCategory = document.getElementById('filterCptCategory').value;
+                        const bodySystem = document.getElementById('filterBodySystem').value;
+                        const procedureType = document.getElementById('filterProcedureType').value;
+                        const surgeryName = document.getElementById('filterSurgeryName').value;
+                        
+                        if (cptCategory || bodySystem || procedureType || surgeryName) {
+                            applyFilters(currentPage);
+                        } else {
+                            loadData(currentPage);
+                        }
+                        loadStats();
+                        showToast(data.message);
+                    } else {
+                        showToast('Failed to save record: ' + (data.error || 'Unknown error'), 'error');
+                    }
+                    hideLoadingOverlay();
+                })
+                .catch(error => {
+                    showToast('Failed to save record: ' + error.message, 'error');
+                    hideLoadingOverlay();
+                });
+        }
+
+        function deleteRecord(index) {
+            if (confirm('Are you sure you want to delete this record?')) {
+                showLoadingOverlay('Deleting record...');
+                
+                fetch('/api/delete/' + index, { method: 'DELETE' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            dataCache.pages = {};
+                            
+                            const cptCategory = document.getElementById('filterCptCategory').value;
+                            const bodySystem = document.getElementById('filterBodySystem').value;
+                            const procedureType = document.getElementById('filterProcedureType').value;
+                            const surgeryName = document.getElementById('filterSurgeryName').value;
+                            
+                            if (cptCategory || bodySystem || procedureType || surgeryName) {
+                                applyFilters(currentPage);
+                            } else {
+                                loadData(currentPage);
+                            }
+                            loadStats();
+                            showToast(data.message);
+                        } else {
+                            showToast('Failed to delete record: ' + (data.error || 'Unknown error'), 'error');
+                        }
+                        hideLoadingOverlay();
+                    })
+                    .catch(error => {
+                        showToast('Failed to delete record: ' + error.message, 'error');
+                        hideLoadingOverlay();
+                    });
+            }
+        }
+        {% endif %}
+    </script>
+</body>run
+</html>

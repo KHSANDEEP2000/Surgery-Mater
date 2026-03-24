@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Surgery Master</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            color: white !important;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white !important;
+        }
+        
+        .user-info {
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .main-container {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .welcome-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card .stat-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-card .stat-icon i {
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-card .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .admin-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .admin-section h4 {
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .admin-section h4 i {
+            color: #667eea;
+            margin-right: 10px;
+        }
+        
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .action-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            width: 100%;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .action-card i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-card h5 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .action-card p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            height: 100%;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .card-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .card-text {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        .btn-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-card i {
+            margin-right: 5px;
+        }
+        
+        .recent-activity {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .activity-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 32px;
+            height: 32px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .activity-icon i {
+            color: #667eea;
+        }
+        
+        .activity-details {
+            flex: 1;
+        }
+        
+        .activity-details .activity-title {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .activity-details .activity-time {
+            font-size: 0.75rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <i class="bi bi-hospital"></i>
+                Surgery Master - Admin Panel
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <div class="user-info">
+                    <i class="bi bi-person-circle"></i>
+                    <span>{{ user }}</span>
+                    <span class="badge bg-light text-dark ms-2">Admin</span>
+                </div>
+                
+                <a class="nav-link" href="{{ url_for('dashboard') }}">
+                    <i class="bi bi-table"></i> Dashboard
+                </a>
+                
+                <a class="nav-link" href="{{ url_for('logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h2><i class="bi bi-shield-lock"></i> Admin Dashboard</h2>
+            <p class="mb-0">Welcome back, {{ user }}! Manage your surgery master data and users from here.</p>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid" id="statsSection">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-database"></i>
+                </div>
+                <div class="stat-value" id="totalRecords">0</div>
+                <div class="stat-label">Total Records</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-tags"></i>
+                </div>
+                <div class="stat-value" id="uniqueSpecialities">0</div>
+                <div class="stat-label">Unique Specialities</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-value" id="totalUsers">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+                <div class="stat-value" id="adminCount">0</div>
+                <div class="stat-label">Admins</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-section">
+            <h4><i class="bi bi-lightning"></i> Quick Actions</h4>
+            <div class="action-grid">
+                <button class="action-card" onclick="window.location.href='{{ url_for('dashboard') }}'">
+                    <i class="bi bi-table"></i>
+                    <h5>View Data</h5>
+                    <p>Browse surgery records</p>
+                </button>
+                
+                <button class="action-card" onclick="window.location.href='{{ url_for('manage_users') }}'">
+                    <i class="bi bi-people"></i>
+                    <h5>Manage Users</h5>
+                    <p>Add, edit or remove users</p>
+                </button>
+                
+                <button class="action-card" onclick="refreshData()">
+                    <i class="bi bi-arrow-repeat"></i>
+                    <h5>Refresh Data</h5>
+                    <p>Update statistics</p>
+                </button>
+                
+                <button class="action-card" onclick="window.location.href='{{ url_for('dashboard') }}#add'">
+                    <i class="bi bi-plus-circle"></i>
+                    <h5>Add Record</h5>
+                    <p>Create new surgery record</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Data Management -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="admin-section">
+                    <h4><i class="bi bi-download"></i> Export Data</h4>
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Export to CSV</h5>
+                            <p class="card-text">Download the current master data as a CSV file for backup or analysis.</p>
+                            <button class="btn-card" onclick="exportData()">
+                                <i class="bi bi-file-earmark-CSV"></i> Export CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="admin-section">
+                    <h4><i class="bi bi-upload"></i> Import Data</h4>
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Import from CSV</h5>
+                            <p class="card-text">Upload a CSV file to replace or update the current data.</p>
+                            <input type="file" class="form-control mb-3" id="importFile" accept=".csv">
+                            <button class="btn-card" onclick="importData()">
+                                <i class="bi bi-cloud-upload"></i> Import Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="admin-section">
+            <h4><i class="bi bi-info-circle"></i> System Information</h4>
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Application:</strong></td>
+                            <td>Surgery Master v1.0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Data Storage:</strong></td>
+                            <td>CSV File + Azure Tables</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Last Updated:</strong></td>
+                            <td id="lastUpdated">Just now</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><strong>Active Users:</strong></td>
+                            <td id="activeUsers">0</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Status:</strong></td>
+                            <td><span class="badge bg-success">Connected</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Environment:</strong></td>
+                            <td>Development</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toastMessage"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let currentData = [];
+        let users = [];
+        let toast = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            toast = new bootstrap.Toast(document.getElementById('liveToast'));
+            loadStats();
+        });
+
+        function showToast(message, type = 'success') {
+            const toastElement = document.getElementById('liveToast');
+            const toastHeader = toastElement.querySelector('.toast-header i');
+            
+            if (type === 'success') {
+                toastHeader.className = 'bi bi-check-circle-fill me-2 text-success';
+            } else {
+                toastHeader.className = 'bi bi-exclamation-triangle-fill me-2 text-danger';
+            }
+            
+            document.getElementById('toastMessage').textContent = message;
+            toast.show();
+        }
+
+        function loadStats() {
+            // Load surgery data
+            fetch('/api/data')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentData = data.data;
+                        document.getElementById('totalRecords').textContent = currentData.length;
+                        
+                        // Calculate unique specialities
+                        const uniqueSpecs = new Set(currentData.map(item => item.SPECIALITY_NAME)).size;
+                        document.getElementById('uniqueSpecialities').textContent = uniqueSpecs;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading data:', error);
+                });
+            
+            // Load users
+            fetch('/api/users')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        users = data.data;
+                        document.getElementById('totalUsers').textContent = users.length;
+                        
+                        // Count admins
+                        const adminCount = users.filter(user => user.role === 'admin').length;
+                        document.getElementById('adminCount').textContent = adminCount;
+                        
+                        // Count active users
+                        const activeUsers = users.filter(user => user.is_active).length;
+                        document.getElementById('activeUsers').textContent = activeUsers;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading users:', error);
+                });
+            
+            // Update last updated time
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }
+
+        function refreshData() {
+            showToast('Refreshing data...', 'success');
+            loadStats();
+        }
+
+        function exportData() {
+            if (currentData.length === 0) {
+                showToast('No data to export', 'error');
+                return;
+            }
+            
+            // Create CSV
+            const headers = ['SPECIALITYID', 'SPECIALITY_NAME', 'serviceid', 'Surgery Name'];
+            const csv = [
+                headers.join(','),
+                ...currentData.map(row => 
+                    headers.map(h => {
+                        const value = row[h] || '';
+                        return `"${value.toString().replace(/"/g, '""')}"`;
+                    }).join(',')
+                )
+            ].join('\n');
+            
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `surgery_master_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            
+            window.URL.revokeObjectURL(url);
+            showToast('Data exported successfully');
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showToast('Please select a file to import', 'error');
+                return;
+            }
+            
+            // In a real implementation, you'd upload the file to server
+            showToast('Import functionality - File selected: ' + file.name);
+            
+            // Reset file input
+            fileInput.value = '';
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ WARNING: This will delete ALL surgery records. This action cannot be undone!\n\nAre you absolutely sure?')) {
+                if (confirm('Type "CONFIRM" to proceed with deletion')) {
+                    const confirmation = prompt('Please type CONFIRM to delete all data:');
+                    
+                    if (confirmation === 'CONFIRM') {
+                        // In a real implementation, you'd call an API to clear data
+                        showToast('Clear all functionality - Would delete all records');
+                        loadStats();
+                    } else {
+                        showToast('Deletion cancelled', 'error');
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
